@@ -603,6 +603,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
             <div class="page-title">Table access</div>
             <div class="page-subtitle">
               Who can read and change which table. Grant what people ask for, and give new tables from migrations to the right roles in one step.
+              For users, passwords, schema-wide grants and other privileges, use <router-link :to="{ name: 'db-users' }">DB Users &amp; Grants</router-link>.
             </div>
           </div>
           <div v-if="isSupported && !forbidden" class="page-hero__actions">

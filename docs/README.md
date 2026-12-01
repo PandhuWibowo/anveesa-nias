@@ -21,6 +21,7 @@ This directory contains project, product, and implementation documentation for A
 - [Analytics dashboards](07-analytics-dashboards.md)
 - [Redis explorer](08-redis-explorer.md)
 - [Table access (least-privilege table grants)](09-table-access.md)
+- [Which page for what (feature boundaries)](10-feature-boundaries.md)
 - [Table features](TABLE_FEATURES.md)
 
 ## Permissions and Security
