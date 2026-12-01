@@ -160,6 +160,9 @@ const (
 	PermDataExport     = "data.export"
 	PermDataImport     = "data.import"
 	PermDBUsersManage  = "dbusers.manage"
+	// Table Access: review users' table access requests (admins with
+	// dbusers.manage can always review).
+	PermTableAccessReview = "tableaccess.review"
 	PermSettingsAlerts = "settings.alerts"
 	// Infrastructure
 	PermDockerView          = "docker.view"
@@ -244,6 +247,7 @@ var AllAppPermissions = []PermissionDef{
 	{Key: PermDataExport, Label: "Export Data (CSV / JSON / Excel)", Group: "Data"},
 	{Key: PermDataImport, Label: "Import Data", Group: "Data"},
 	{Key: PermDBUsersManage, Label: "Manage Database Users & Grants", Group: "Administration"},
+	{Key: PermTableAccessReview, Label: "Review Table Access Requests", Group: "Administration"},
 	{Key: PermSettingsAlerts, Label: "Manage Alert Settings", Group: "Administration"},
 	// Infrastructure
 	{Key: PermDockerView, Label: "View Docker Hosts & Containers", Group: "Infrastructure"},

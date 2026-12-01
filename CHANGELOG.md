@@ -2,6 +2,14 @@
 
 This project follows a human-readable changelog format.
 
+## Unreleased
+
+- Added **Table Access** for least-privilege table grants on PostgreSQL, MySQL and MariaDB (see `docs/09-table-access.md`):
+  - **My access** (`/my-access`): users see their database login and roles, every table with their R C U D and where each privilege comes from, and request the tables they can't use. Query errors like `permission denied for table orders` link straight to a pre-filled request.
+  - **Table access** (`/table-access`): reviewers approve requests (fully, partly, or to a role instead) and admins manage a tables × users/roles matrix with bulk grant/revoke, a change tray and a SQL preview; changes apply directly or go through approval workflows.
+  - New tables added by migrations are detected every 10 minutes and listed until someone grants them (copy access from a similar table, grant to roles) or marks them not needed.
+  - New permission `tableaccess.review` (Review Table Access Requests).
+
 ## 1.2.0 - 2026-07-30
 
 - Added an SFTP archive preview — viewing a `.zip`/`.tar`/`.tar.gz`/`.tgz` file lists its contents instead of refusing to preview it as binary.

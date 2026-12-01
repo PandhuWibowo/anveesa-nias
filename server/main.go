@@ -86,6 +86,7 @@ func main() {
 	}
 	handlers.StartNotificationWorker()
 	handlers.StartFailedJobAlertWorker()
+	handlers.StartTableAccessScanner()
 
 	// Create router
 	mux := http.NewServeMux()
@@ -685,6 +686,44 @@ func registerRoutes(mux *http.ServeMux, cfg *config.Config) {
 				requireAny(handlers.PermRowHistoryView)(handlers.ListRowHistory())(w, r)
 			case sub == "row-history" && r.Method == http.MethodPost:
 				requireAny(handlers.PermRowHistoryView)(handlers.UndoRowChange())(w, r)
+
+			// ── Table Access (least-privilege table grants) ───────────
+			// Users see their own R/C/U/D per table and request what they
+			// lack; reviewers grant it (matrix, inbox, new-table scanner).
+			case sub == "table-access":
+				var ta []string
+				if len(parts) > 2 {
+					ta = strings.Split(strings.Trim(strings.Join(parts[2:], "/"), "/"), "/")
+				}
+				viewers := requireAny(handlers.PermConnectionsView, handlers.PermSQLStudioAccess, handlers.PermQueryExecute)
+				reviewers := requireAny(handlers.PermDBUsersManage, handlers.PermTableAccessReview)
+				managers := requireAny(handlers.PermDBUsersManage)
+				switch {
+				case len(ta) == 1 && ta[0] == "me" && r.Method == http.MethodGet:
+					viewers(handlers.TableAccessMe())(w, r)
+				case len(ta) == 2 && ta[0] == "me" && ta[1] == "requests" && r.Method == http.MethodGet:
+					viewers(handlers.ListMyTableAccessRequests())(w, r)
+				case len(ta) == 1 && ta[0] == "requests" && r.Method == http.MethodPost:
+					viewers(handlers.CreateTableAccessRequest())(w, r)
+				case len(ta) == 1 && ta[0] == "requests" && r.Method == http.MethodGet:
+					reviewers(handlers.ListTableAccessRequests())(w, r)
+				case len(ta) == 2 && ta[0] == "requests" && r.Method == http.MethodDelete:
+					viewers(handlers.CancelTableAccessRequest())(w, r)
+				case len(ta) == 3 && ta[0] == "requests" && ta[2] == "decide" && r.Method == http.MethodPost:
+					reviewers(handlers.DecideTableAccessRequest())(w, r)
+				case len(ta) == 1 && ta[0] == "matrix" && r.Method == http.MethodGet:
+					reviewers(handlers.TableAccessMatrix())(w, r)
+				case len(ta) == 1 && ta[0] == "plan" && r.Method == http.MethodPost:
+					managers(handlers.PlanTableAccess())(w, r)
+				case len(ta) == 1 && ta[0] == "inbox" && r.Method == http.MethodGet:
+					reviewers(handlers.TableAccessInbox())(w, r)
+				case len(ta) == 1 && ta[0] == "scan" && r.Method == http.MethodPost:
+					reviewers(handlers.ScanTableAccess())(w, r)
+				case len(ta) == 2 && ta[0] == "new-tables" && ta[1] == "dismiss" && r.Method == http.MethodPost:
+					managers(handlers.DismissNewTables())(w, r)
+				default:
+					http.NotFound(w, r)
+				}
 
 			// ── DB User Management ────────────────────────────────────
 			// len(parts) == 2: only /db-users itself — /db-users/{username}/... is routed below
