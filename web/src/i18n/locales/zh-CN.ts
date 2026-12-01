@@ -167,8 +167,7 @@ const nav: Record<string, string> = {
   'nav.users': '用户', 'nav.users.desc': '账户与角色',
   'nav.permissions': '角色', 'nav.permissions.desc': '应用权限策略',
   'nav.permissions:groups': '访问组', 'nav.permissions:groups.desc': '基于文件夹的连接访问控制',
-  'nav.alert-settings': '告警渠道', 'nav.alert-settings.desc': 'Telegram、Discord、Slack、Webhook',
-  'nav.alerts': '告警历史', 'nav.alerts.desc': '所有渠道的每次投递',
+  'nav.notifications': '通知渠道', 'nav.notifications.desc': 'Telegram、Discord、Slack、Webhook 及其规则',
   'nav.settings': 'AI 服务', 'nav.settings.desc': '你的 API 密钥、Base URL、模型',
   'nav.security': '安全', 'nav.security.desc': '密码、两步验证、会话',
 }

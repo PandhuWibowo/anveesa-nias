@@ -118,7 +118,7 @@ Nias has more than fifty pages, but nobody needs fifty links. The sidebar lists 
 | Automation | Schedules, Pipelines, Backups, Watchers |
 | Monitoring | Health, Query performance, Log explorer, Uptime, Infra metrics, Audit log |
 | Infrastructure | Servers, Docker, Nginx, Cron, Server files, Kubernetes, Clusters |
-| Settings (sidebar footer) | Connections, Users, Roles, Access groups, Alert channels, Alert history, AI provider, Security |
+| Settings (sidebar footer) | Connections, Users, Roles, Access groups, Notification channels, AI provider, Security |
 
 Rules:
 

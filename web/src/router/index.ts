@@ -320,18 +320,9 @@ const router = createRouter({
           component: () => import('@/views/SettingsView.vue'),
           meta: { requiredPermissionsAny: ['ai.use', 'ai.manage'] },
         },
-        {
-          path: 'alert-settings',
-          name: 'alert-settings',
-          component: () => import('@/views/AlertSettingsView.vue'),
-          meta: { requiredPermissionsAny: ['settings.alerts'] },
-        },
-        {
-          path: 'alerts',
-          name: 'alerts',
-          component: () => import('@/views/AlertsView.vue'),
-          meta: { requiredPermissionsAny: ['settings.alerts'] },
-        },
+        // Alert channels and alert history moved into Notifications.
+        { path: 'alert-settings', redirect: { name: 'notifications', query: { tab: 'integrations' } } },
+        { path: 'alerts', redirect: { name: 'notifications', query: { tab: 'deliveries' } } },
         {
           path: 'er',
           name: 'er',

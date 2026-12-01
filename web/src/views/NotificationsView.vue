@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useAuth } from '@/composables/useAuth'
 import { useToast } from '@/composables/useToast'
@@ -125,6 +126,7 @@ const targetForm = reactive({
   secret: '',
   secondary_secret: '',
   chat_id: '',
+  telegram_topic_id: '',
   slack_username: '',
   slack_channel: '',
   slack_icon_emoji: '',
@@ -154,6 +156,9 @@ const ruleForm = reactive({
 })
 
 const eventTypeSuggestions = [
+  'laravel_queue.failed_job',
+  'table_access.requested',
+  'table_access.new_tables',
   'approval_request.created',
   'approval_request.updated',
   'approval_request.approved',
@@ -197,6 +202,7 @@ function resetTargetForm() {
   targetForm.secret = ''
   targetForm.secondary_secret = ''
   targetForm.chat_id = ''
+  targetForm.telegram_topic_id = ''
   targetForm.slack_username = ''
   targetForm.slack_channel = ''
   targetForm.slack_icon_emoji = ''
@@ -259,6 +265,7 @@ function editTarget(target: NotificationTarget) {
   targetForm.secret = ''
   targetForm.secondary_secret = ''
   targetForm.chat_id = String(target.config?.chat_id || '')
+  targetForm.telegram_topic_id = String(target.config?.topic_id || '')
   targetForm.slack_username = String(target.config?.username || '')
   targetForm.slack_channel = String(target.config?.channel || '')
   targetForm.slack_icon_emoji = String(target.config?.icon_emoji || '')
@@ -389,6 +396,7 @@ async function submitTarget() {
     if (targetForm.type === 'telegram' && targetForm.chat_id.trim()) {
       config.chat_id = targetForm.chat_id.trim()
       config.disable_notification = targetForm.telegram_disable_notification
+      if (targetForm.telegram_topic_id.trim()) config.topic_id = targetForm.telegram_topic_id.trim()
     }
     if (targetForm.type === 'slack') {
       if (targetForm.slack_username.trim()) config.username = targetForm.slack_username.trim()
@@ -522,7 +530,14 @@ function ruleActions(rule: NotificationRule): RowAction[] {
   ]
 }
 
-onMounted(loadAll)
+// ?tab=integrations|rules|deliveries — the old Alert channels / Alert history
+// pages redirect here.
+const route = useRoute()
+onMounted(() => {
+  const tab = route.query.tab
+  if (canManage.value && (tab === 'integrations' || tab === 'rules' || tab === 'deliveries')) activeTab.value = tab
+  loadAll()
+})
 </script>
 
 <template>
@@ -590,6 +605,7 @@ onMounted(loadAll)
             <input v-model="targetForm.description" class="base-input" placeholder="Description" />
             <input v-model="targetForm.secret" class="base-input" :placeholder="editingTargetId ? (targetForm.type === 'telegram' ? 'Bot token, leave blank to keep current' : 'Webhook URL, leave blank to keep current') : (targetForm.type === 'telegram' ? 'Bot token' : 'Webhook URL')" />
             <input v-if="targetForm.type === 'telegram'" v-model="targetForm.chat_id" class="base-input" placeholder="Telegram chat_id" />
+            <input v-if="targetForm.type === 'telegram'" v-model="targetForm.telegram_topic_id" class="base-input" placeholder="Topic (thread) ID in a forum group, optional" />
             <label v-if="targetForm.type === 'telegram'" class="notif-check">
               <input v-model="targetForm.telegram_disable_notification" type="checkbox" />
               Send silently

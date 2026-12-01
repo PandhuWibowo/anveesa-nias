@@ -9,6 +9,8 @@ This project follows a human-readable changelog format.
   - **Table access** (`/table-access`): reviewers approve requests (fully, partly, or to a role instead) and admins manage a tables × users/roles matrix with bulk grant/revoke, a change tray and a SQL preview; changes apply directly or go through approval workflows.
   - New tables added by migrations are detected every 10 minutes and listed until someone grants them (copy access from a similar table, grant to roles) or marks them not needed.
   - New permission `tableaccess.review` (Review Table Access Requests).
+- Every page now has a distinct label: Database logs, Log service (Alibaba SLS), Log explorer, Server files and Bucket files instead of three "Logs" and two "Files". Removed ten unused page files.
+- Merged **Alert channels** and **Alert history** into **Notifications** (Settings › Notification channels). Existing Telegram, Discord, Slack and webhook channels are moved automatically on startup into notification targets with a rule for Laravel failed-job alerts (event `laravel_queue.failed_job`); the delivery log replaces alert history. Telegram targets can now post into a forum topic. The old `/alert-settings` and `/alerts` links open the matching Notifications tab.
 
 ## 1.2.0 - 2026-07-30
 
