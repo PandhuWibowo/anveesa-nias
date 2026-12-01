@@ -17,6 +17,7 @@ Documentation index:
 - [05-admin-and-governance.md](./05-admin-and-governance.md)
 - [06-ops-and-platform.md](./06-ops-and-platform.md)
 - [07-analytics-dashboards.md](./07-analytics-dashboards.md)
+- [09-table-access.md](./09-table-access.md)
 - [OPEN_SOURCE.md](./OPEN_SOURCE.md)
 - [screenshots/README.md](./screenshots/README.md)
 
@@ -24,6 +25,8 @@ Current primary routes covered:
 - `/login`
 - `/welcome`
 - `/docs`
+- `/my-access`
+- `/table-access`
 - `/analytics`
 - `/ai-analytics`
 - `/settings`

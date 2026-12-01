@@ -296,8 +296,8 @@ const sections: DocsSection[] = [
     id: 'admin',
     title: 'Admin And Governance',
     description: 'Connections, users, permissions, workflows, and security.',
-    routeHints: ['/connections', '/users', '/permissions', '/permissions?tab=groups', '/permissions?tab=users', '/workflows', '/security'],
-    screenshots: ['connections-page.png', 'users-page.png', 'permissions-page.png', 'workflows-page.png', 'security-page.png'],
+    routeHints: ['/connections', '/users', '/permissions', '/permissions?tab=groups', '/permissions?tab=users', '/my-access', '/table-access', '/workflows', '/security'],
+    screenshots: ['connections-page.png', 'users-page.png', 'permissions-page.png', 'table-access-my-access.png', 'table-access-inbox.png', 'table-access-matrix.png', 'workflows-page.png', 'security-page.png'],
     features: [
       {
         name: 'Connections',
@@ -320,6 +320,22 @@ const sections: DocsSection[] = [
         workflow: ['Open Roles & Permissions for role-level application permissions.', 'Use Access Groups to manage folder-based connection access.', 'Use Users to assign roles, direct feature grants, and direct connection permissions.', 'Save and test with the affected account.'],
         expected: 'Users see and use only the features and connections they are allowed to access.',
         notes: ['Direct user feature permissions are additive ABAC grants on top of the assigned role.', 'The permission list includes current feature keys such as analytics.view, dashboards.manage, sqlstudio.access, redis.view, queues.view, kafka.view, kafka.produce, kafka.manage, cassandra.view, performance.view, databaseaudit.view, watchers.manage, approvals.view, changesets.manage, datascripts.manage, and scriptrequests.view.', 'Older coarse permissions are expanded for compatibility so existing roles keep their expected access.'],
+      },
+      {
+        name: 'My Access',
+        detail: 'Every user sees which tables their own database login can read and change (R C U D), where each privilege comes from, and which tables they cannot use yet.',
+        useCases: ['Check why a query fails with "permission denied".', 'See the roles your database login inherits.', 'Request read or write access to tables you are missing.'],
+        workflow: ['Open Database › My access.', 'Filter to "No access" and click the letters you need (R, C, U, D).', 'Press Review request, write why you need it, and send.', 'Follow the status under My requests; you get a notification when it is reviewed.'],
+        expected: 'An admin reviews the request and the grant runs on the database for your own login.',
+        notes: ['Requests need your own database login (Settings › Users › connection credential); connections with one shared login are read-only here.', 'A "permission denied for table" error in SQL Studio links straight to a pre-filled request.'],
+      },
+      {
+        name: 'Table Access',
+        detail: 'Admins and reviewers manage least-privilege table grants: an inbox of requests and of new tables from migrations, and a tables × users/roles matrix.',
+        useCases: ['Approve a request fully, partly, or for the whole role.', 'Give tables created by a Laravel migration to the right roles by copying access from a similar table.', 'Grant or revoke R C U D for many users and tables at once.'],
+        workflow: ['Open Database › Table access (new tables are checked when the page opens and every 10 minutes).', 'In Inbox, approve or decline requests and handle new tables.', 'In Who has access, click letters or select cells, rows or columns to stage changes.', 'Open the change tray, Preview SQL, then Apply now or Send to approval.'],
+        expected: 'Exact GRANT / REVOKE statements run on the database (or go through the approval workflow) and are written to the audit log.',
+        notes: ['Needs "Manage Database Users & Grants" to change grants; "Review Table Access Requests" allows reviewing only.', 'Only SELECT, INSERT, UPDATE and DELETE are managed here; other privileges stay in DB Users & Grants.', 'Full guide: docs/09-table-access.md.'],
       },
       {
         name: 'Approval Workflows',

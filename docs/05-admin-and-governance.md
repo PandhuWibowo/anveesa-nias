@@ -36,6 +36,18 @@ Notes:
 Screenshot:
 - `docs/screenshots/connections-page.png`
 
+## Table Access
+
+Routes:
+- `/my-access` (every user)
+- `/table-access` (admins and reviewers)
+
+Purpose:
+- Lets users see which tables their own database login can read and change (R C U D) and request what they lack.
+- Lets admins grant tables to users and roles from one matrix, review requests, and assign tables added by migrations.
+
+See [Table access](09-table-access.md) for the full guide.
+
 ## Users
 
 Route:

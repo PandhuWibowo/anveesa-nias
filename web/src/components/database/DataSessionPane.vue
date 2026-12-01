@@ -9,6 +9,7 @@ import SQLPanel from '@/components/database/SQLPanel.vue'
 import ExplainTree from '@/components/database/ExplainTree.vue'
 import ResultChart from '@/components/ui/ResultChart.vue'
 import ColumnProfiler from '@/components/ui/ColumnProfiler.vue'
+import PermissionDeniedHint from '@/components/ui/PermissionDeniedHint.vue'
 import { useRouter } from 'vue-router'
 import { pendingAIAnalytics } from '@/composables/usePendingAIAnalytics'
 import { useSchema } from '@/composables/useSchema'
@@ -1559,6 +1560,7 @@ function driverLabel(d: string) { return ({ postgres: 'PG', mysql: 'MY', mariadb
             <div v-if="tab.result.kind==='error'" class="res-error">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;color:var(--danger)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
               {{ (tab.result as any).error }}
+              <PermissionDeniedHint :error="(tab.result as any).error" />
             </div>
             <template v-else-if="(tab.result.kind==='query'||tab.result.kind==='stream')&&tab.activeResultTab!=='chart'">
               <div v-if="!(tab.result as any).columns?.length" class="res-ok">

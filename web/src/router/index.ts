@@ -71,6 +71,18 @@ const router = createRouter({
           meta: { requiredPermissionsAny: ['users.manage'] },
         },
         {
+          path: 'my-access',
+          name: 'my-access',
+          component: () => import('@/views/MyAccessView.vue'),
+          meta: { requiredPermissionsAny: ['connections.view', 'sqlstudio.access', 'query.execute'] },
+        },
+        {
+          path: 'table-access',
+          name: 'table-access',
+          component: () => import('@/views/TableAccessView.vue'),
+          meta: { requiredPermissionsAny: ['dbusers.manage', 'tableaccess.review'] },
+        },
+        {
           path: 'db-users',
           name: 'db-users',
           component: () => import('@/views/DbUsersView.vue'),

@@ -1253,6 +1253,58 @@ func migrate() error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_pg_replication_links_target ON pg_replication_links(target_connection_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_pg_replication_links_source ON pg_replication_links(source_connection_id)`,
+
+		// Table Access — users request table privileges (R C U D) for their own
+		// DB login; admins review them. Privileges themselves are never stored
+		// here: the database catalog is the source of truth. status:
+		// pending | in_approval | granted | rejected | cancelled | failed.
+		// approval_request_ids lists query_approval_request ids (comma
+		// separated) when the grant went through an approval workflow.
+		`CREATE TABLE IF NOT EXISTS table_access_request (
+			id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+			conn_id              INTEGER NOT NULL,
+			database_name        TEXT NOT NULL DEFAULT '',
+			requester_id         INTEGER NOT NULL,
+			requester_name       TEXT NOT NULL DEFAULT '',
+			grantee              TEXT NOT NULL DEFAULT '',
+			reason               TEXT NOT NULL DEFAULT '',
+			status               TEXT NOT NULL DEFAULT 'pending',
+			granted_to           TEXT NOT NULL DEFAULT '',
+			decided_by           TEXT NOT NULL DEFAULT '',
+			decision_note        TEXT NOT NULL DEFAULT '',
+			approval_request_ids TEXT NOT NULL DEFAULT '',
+			error                TEXT NOT NULL DEFAULT '',
+			created_at           DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at           DATETIME DEFAULT CURRENT_TIMESTAMP,
+			decided_at           DATETIME
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_table_access_request_conn ON table_access_request(conn_id, status)`,
+		`CREATE INDEX IF NOT EXISTS idx_table_access_request_requester ON table_access_request(requester_id)`,
+		`CREATE TABLE IF NOT EXISTS table_access_request_item (
+			id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+			request_id         INTEGER NOT NULL,
+			schema_name        TEXT NOT NULL DEFAULT '',
+			table_name         TEXT NOT NULL,
+			privileges         TEXT NOT NULL DEFAULT '[]',
+			granted_privileges TEXT NOT NULL DEFAULT '[]'
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_table_access_request_item_req ON table_access_request_item(request_id)`,
+		// Snapshot of the tables seen per connection/database, used to spot
+		// tables added by migrations. state: baseline (present when the
+		// connection was first scanned) | new | assigned | dismissed.
+		`CREATE TABLE IF NOT EXISTS table_access_snapshot (
+			id            INTEGER PRIMARY KEY AUTOINCREMENT,
+			conn_id       INTEGER NOT NULL,
+			database_name VARCHAR(190) NOT NULL DEFAULT '',
+			schema_name   VARCHAR(190) NOT NULL DEFAULT '',
+			table_name    VARCHAR(190) NOT NULL,
+			table_oid     BIGINT NOT NULL DEFAULT 0,
+			state         TEXT NOT NULL DEFAULT 'baseline',
+			resolved_by   TEXT NOT NULL DEFAULT '',
+			first_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_table_access_snapshot_key ON table_access_snapshot(conn_id, database_name, schema_name, table_name)`,
 	}
 	for _, s := range stmts {
 		convertedSQL := convertSQL(s)
