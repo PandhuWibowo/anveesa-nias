@@ -18,6 +18,12 @@ interface Watcher {
   timerId?: ReturnType<typeof setInterval>
 }
 
+// Embedded as the "Live" tab of Schedules. Watchers poll from this browser
+// while the tab is open; "Save as schedule" turns one into a server-side
+// scheduled check (with alerts).
+withDefaults(defineProps<{ embedded?: boolean; canSave?: boolean }>(), { embedded: false, canSave: false })
+const emit = defineEmits<{ (e: 'save-as-schedule', w: Watcher): void }>()
+
 const { activeConnections: connections } = useConnections()
 const watchers = ref<Watcher[]>([])
 const showForm = ref(false)
@@ -105,10 +111,14 @@ function connName(id: number) {
 </script>
 
 <template>
-  <div class="page-shell wv-root">
-    <div class="page-scroll wv-scroll">
+  <div :class="embedded ? 'wv-embedded' : 'page-shell wv-root'">
+    <div :class="embedded ? '' : 'page-scroll wv-scroll'">
       <div class="page-stack">
-      <section class="page-hero">
+      <div v-if="embedded" class="wv-bar">
+        <span class="wv-bar__text">Live queries re-run from this browser while this tab is open, and stop when you leave. To keep checking and get alerts, save one as a schedule.</span>
+        <button class="base-btn base-btn--primary base-btn--sm" @click="showForm=true">Add live query</button>
+      </div>
+      <section v-else class="page-hero">
         <div class="page-hero__content">
           <div class="page-kicker">Monitoring</div>
           <div class="page-title">Live Table Watcher</div>
@@ -130,6 +140,7 @@ function connName(id: number) {
             <span class="wv-interval-pill">every {{ w.intervalSec }}s</span>
             <div class="wv-dot" :class="w.running ? 'wv-dot--active' : 'wv-dot--idle'" />
             <button class="base-btn base-btn--ghost base-btn--sm" @click="poll(w)" :disabled="w.running">↻</button>
+            <button v-if="canSave" class="base-btn base-btn--ghost base-btn--sm" title="Run this on the server on a schedule, with alerts" @click="emit('save-as-schedule', w)">Save as schedule</button>
             <button class="base-btn base-btn--ghost base-btn--sm" style="color:var(--danger)" @click="removeWatcher(w)">×</button>
           </div>
 
@@ -206,6 +217,8 @@ function connName(id: number) {
 
 <style scoped>
 .wv-empty-state { grid-column: 1 / -1; }
+.wv-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; }
+.wv-bar__text { color:var(--muted); font-size:12.5px; max-width:640px; }
 .wv-root { width:100%; height:100%; display:flex; flex-direction:column; overflow:hidden; }
 .wv-scroll { flex:1; min-height:0; overflow-y:auto; padding:24px 28px 40px; display:flex; flex-direction:column; gap:16px; }
 .wv-header { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }

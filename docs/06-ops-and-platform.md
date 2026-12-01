@@ -10,6 +10,7 @@ Route:
 Purpose:
 - Schedules recurring tasks or query jobs.
 - Turns repeated manual checks into planned jobs.
+- Two tabs: **Scheduled** (server-side query checks with row-count alerts, AI summaries, dashboard reports) and **Live** (queries polled from your browser while the tab is open, formerly the Watchers page). A live query can be saved as a scheduled check.
 
 Use cases:
 - Run a recurring report query.

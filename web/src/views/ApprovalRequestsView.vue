@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useToast } from '@/composables/useToast'
 import { useAuth } from '@/composables/useAuth'
@@ -437,8 +438,12 @@ watch(filter, () => {
   void syncSelectionWithFilter()
 })
 
+// ?id=123 (from the Approvals inbox or a notification) opens that request.
+const route = useRoute()
 onMounted(async () => {
   await Promise.all([fetchRequests(), fetchConnections()])
+  const id = Number(route.query.id)
+  if (id) await loadDetail(id)
 })
 </script>
 

@@ -140,13 +140,14 @@ Expected result:
 Screenshot:
 - `docs/screenshots/row-history-page.png`
 
-## Watchers
+## Live queries (formerly Watchers)
 
 Route:
-- `/watcher`
+- `/scheduler?tab=live` (Automation › Schedules › Live; the old `/watcher` link redirects there)
 
 Purpose:
-- Monitors important query or table activity using recurring checks.
+- Re-runs a small query every 5 seconds to 5 minutes from your browser and shows the latest value and a trend. It runs only while the tab is open.
+- **Save as schedule** turns a live query into a scheduled check that runs on the server and can alert (see Scheduler in Operations and platform).
 
 Use cases:
 - Track a business-critical count.

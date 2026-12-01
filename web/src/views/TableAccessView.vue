@@ -4,6 +4,7 @@
 // Matrix: tables × users/roles; changes are staged in a tray, previewed as SQL,
 // then applied or sent to an approval workflow. See docs/09-table-access.md.
 import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useConnections } from '@/composables/useConnections'
 import { useToast } from '@/composables/useToast'
@@ -86,7 +87,16 @@ watch(() => props.activeConnId, () => {
   selection.value = new Set()
   loadAll({ scan: true })
 })
-onMounted(() => loadAll({ scan: true }))
+// ?conn=ID (from the Approvals inbox) switches to that connection first.
+const route = useRoute()
+onMounted(() => {
+  const conn = Number(route.query.conn)
+  if (conn && conn !== props.activeConnId) {
+    emit('set-conn', conn)
+    return // the activeConnId watcher loads the page
+  }
+  loadAll({ scan: true })
+})
 // The connection list may still be loading on first visit.
 watch(isSupported, (ok) => { if (ok && !matrix.value && !loading.value) loadAll({ scan: true }) })
 
@@ -593,6 +603,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
             <div class="page-title">Table access</div>
             <div class="page-subtitle">
               Who can read and change which table. Grant what people ask for, and give new tables from migrations to the right roles in one step.
+              For users, passwords, schema-wide grants and other privileges, use <router-link :to="{ name: 'db-users' }">DB Users &amp; Grants</router-link>.
             </div>
           </div>
           <div v-if="isSupported && !forbidden" class="page-hero__actions">
@@ -723,7 +734,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
                   <span>#{{ r.id }} <strong>{{ r.requester_name }}</strong> → <span class="mono">{{ r.granted_to || r.grantee }}</span></span>
                   <span class="ta-muted">{{ r.items.map((i) => i.table).join(', ') }}</span>
                   <span class="ta-spacer" />
-                  <router-link class="ta-link" :to="{ name: 'approvals' }">Open approvals</router-link>
+                  <router-link class="ta-link" :to="{ name: 'sql-requests' }">Open SQL requests</router-link>
                 </div>
               </div>
             </section>

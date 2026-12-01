@@ -18,6 +18,7 @@ Documentation index:
 - [06-ops-and-platform.md](./06-ops-and-platform.md)
 - [07-analytics-dashboards.md](./07-analytics-dashboards.md)
 - [09-table-access.md](./09-table-access.md)
+- [10-feature-boundaries.md](./10-feature-boundaries.md)
 - [OPEN_SOURCE.md](./OPEN_SOURCE.md)
 - [screenshots/README.md](./screenshots/README.md)
 
