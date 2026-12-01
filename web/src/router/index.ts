@@ -122,7 +122,7 @@ const router = createRouter({
           path: 'scheduler',
           name: 'scheduler',
           component: () => import('@/views/SchedulerView.vue'),
-          meta: { requiredPermissionsAny: ['schedules.manage'] },
+          meta: { requiredPermissionsAny: ['schedules.manage', 'watchers.manage'] },
         },
         {
           path: 'notifications',
@@ -148,12 +148,8 @@ const router = createRouter({
           component: () => import('@/views/HealthView.vue'),
           meta: { requiredPermissionsAny: ['health.view'] },
         },
-        {
-          path: 'watcher',
-          name: 'watcher',
-          component: () => import('@/views/WatcherView.vue'),
-          meta: { requiredPermissionsAny: ['watchers.manage'] },
-        },
+        // Watchers became the Live tab of Schedules.
+        { path: 'watcher', redirect: { name: 'scheduler', query: { tab: 'live' } } },
         {
           path: 'query',
           redirect: { name: 'data' },
@@ -320,18 +316,9 @@ const router = createRouter({
           component: () => import('@/views/SettingsView.vue'),
           meta: { requiredPermissionsAny: ['ai.use', 'ai.manage'] },
         },
-        {
-          path: 'alert-settings',
-          name: 'alert-settings',
-          component: () => import('@/views/AlertSettingsView.vue'),
-          meta: { requiredPermissionsAny: ['settings.alerts'] },
-        },
-        {
-          path: 'alerts',
-          name: 'alerts',
-          component: () => import('@/views/AlertsView.vue'),
-          meta: { requiredPermissionsAny: ['settings.alerts'] },
-        },
+        // Alert channels and alert history moved into Notifications.
+        { path: 'alert-settings', redirect: { name: 'notifications', query: { tab: 'integrations' } } },
+        { path: 'alerts', redirect: { name: 'notifications', query: { tab: 'deliveries' } } },
         {
           path: 'er',
           name: 'er',
@@ -353,6 +340,12 @@ const router = createRouter({
         {
           path: 'approvals',
           name: 'approvals',
+          component: () => import('@/views/ApprovalsInboxView.vue'),
+          meta: { requiredPermissionsAny: ['approvals.view', 'query.approve', 'query.execute', 'changesets.manage', 'datascripts.manage', 'scriptrequests.view', 'tableaccess.review', 'dbusers.manage'] },
+        },
+        {
+          path: 'sql-requests',
+          name: 'sql-requests',
           component: () => import('@/views/ApprovalRequestsView.vue'),
           meta: { requiredPermissionsAny: ['approvals.view', 'query.approve'] },
         },

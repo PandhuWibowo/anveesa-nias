@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import CellInspector from '@/components/ui/CellInspector.vue'
+import RowInspector from '@/components/ui/RowInspector.vue'
 
 interface Props {
   columns: string[]
@@ -154,7 +154,10 @@ const scrollEl = ref<HTMLElement>()
 const scrollTop = ref(0)
 const viewHeight = ref(400)
 
-const inspector = ref({ show: false, column: '', value: undefined as unknown })
+// Row inspector — clicking a cell opens the whole row (like the Browse tab),
+// not just the clicked cell. rowIdx indexes displayRows (the sorted view).
+const inspector = ref({ show: false, rowIdx: 0 })
+const inspectorValues = computed(() => displayRows.value[inspector.value.rowIdx] ?? [])
 
 const totalHeight = computed(() => props.rows.length * props.rowHeight)
 
@@ -207,9 +210,9 @@ function cellCls(val: unknown): string {
 }
 
 function openInspector(rIdx: number, cIdx: number) {
-  const val = props.rows[rIdx]?.[cIdx]
+  const val = displayRows.value[rIdx]?.[cIdx]
   const col = props.columns[cIdx]
-  inspector.value = { show: true, column: col, value: val }
+  inspector.value = { show: true, rowIdx: rIdx }
   emit('cell-click', { row: rIdx, col, value: val })
 }
 
@@ -477,15 +480,16 @@ function autoFitCol(col: string) {
         <span style="flex:1"/>
         <span style="font-size:10.5px;color:var(--text-muted)">
           <template v-if="editable">Double-click cell to edit · Enter/blur to confirm · Esc to cancel</template>
-          <template v-else>Click cell to inspect · Click column to sort<template v-if="selectable"> · Check rows to select</template></template>
+          <template v-else>Click a row to see all its values · Click column to sort<template v-if="selectable"> · Check rows to select</template></template>
         </span>
       </div>
     </template>
 
-    <CellInspector
+    <RowInspector
       :show="inspector.show"
-      :column="inspector.column"
-      :value="inspector.value"
+      :columns="columns"
+      :values="inspectorValues"
+      :row-index="inspector.rowIdx"
       @close="inspector.show = false"
     />
   </div>

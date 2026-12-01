@@ -2,10 +2,23 @@
 
 Change management features help teams control risky database changes, review generated plans, and keep an approval trail.
 
-## Approval Requests
+## Approvals inbox
 
 Route:
 - `/approvals`
+
+Purpose:
+- One list of everything waiting for a review, whatever its kind: SQL requests, change sets, data script runs and table access requests.
+- **Waiting for me** shows open items you can approve now (you are an approver of the request's current workflow step; admins see all; table access requests show for reviewers). **My open requests** shows what you submitted that is still open.
+- Filter by kind; a row opens the request on its own page (SQL requests, Change sets, Script requests or Table access), where the review actions are.
+
+Notes:
+- Backup download requests are not listed: their review screen is currently disabled in Backups.
+
+## SQL requests (approval requests)
+
+Route:
+- `/sql-requests` (`?id=` opens one request)
 
 Purpose:
 - Provides a global queue for SQL write requests that require approval before execution.
@@ -119,7 +132,7 @@ Suggested screenshots:
 ## Data Script Requests
 
 Route:
-- `/data-script-requests`
+- `/data-script-requests` (`?id=` opens one run). Not in the menu any more: open runs from the Approvals inbox.
 
 Purpose:
 - Global queue for all data-script generated drafts and requests.

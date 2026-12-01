@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import axios from 'axios'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useToast } from '@/composables/useToast'
 import { useAuth } from '@/composables/useAuth'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -208,8 +208,12 @@ watch(filteredPlans, async (items) => {
   }
 })
 
+// ?id=123 (from the Approvals inbox or a notification) opens that run.
+const route = useRoute()
 onMounted(async () => {
   await fetchPlans()
+  const id = Number(route.query.id)
+  if (id) await loadPlan(id)
 })
 </script>
 

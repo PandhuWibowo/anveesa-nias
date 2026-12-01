@@ -283,7 +283,7 @@ const pendingCount = computed(() => requests.value.filter((r) => r.status === 'p
 const cannotRequestText = computed(() => {
   switch (data.value?.identity.reason) {
     case 'shared_login':
-      return 'This connection signs in with one shared database login, so a grant would apply to everyone using it. Ask an admin to give you your own database login; then you can request tables here.'
+      return `Your queries run as ${data.value?.identity.db_user || 'the login'}, the database user saved in this connection. Everyone who uses this connection without a database user of their own runs as it too, so a grant would open the table to all of them. To request tables, ask an admin to link a database user of your own to your Nias account (Settings › Users), or create a private connection with your own database user.`
     case 'no_login':
       return "You don't have a database login on this connection yet. Ask an admin to set one up for you."
     case 'login_not_found':
@@ -337,8 +337,9 @@ function itemLetters(privs: Priv[]) {
               <div class="ma-id__label">Signed in to the database as</div>
               <div class="ma-id__login">
                 <span class="mono">{{ data.identity.db_user || '—' }}<template v-if="data.identity.host">@{{ data.identity.host }}</template></span>
-                <span v-if="data.identity.has_personal_login" class="badge badge--success">Your own login</span>
-                <span v-else-if="data.identity.reason === 'shared_login'" class="badge badge--warning">Shared login</span>
+                <span v-if="data.identity.login_source === 'private_owner'" class="badge badge--success" title="The database user of a private connection you own">Your private connection</span>
+                <span v-else-if="data.identity.has_personal_login" class="badge badge--success" title="A database user linked to your Nias account">Your own database user</span>
+                <span v-else-if="data.identity.reason === 'shared_login'" class="badge badge--warning" title="The database user saved in the connection, used by everyone without one of their own">Connection's database user</span>
                 <span v-if="data.identity.is_superuser" class="badge badge--info">Superuser</span>
               </div>
               <div class="ma-id__roles">

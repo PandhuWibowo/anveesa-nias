@@ -1851,7 +1851,7 @@ function errorMessage(err: unknown, fallback: string) {
                     <input v-model="failedJobAlertConfig.queues_filter" class="base-input" type="text" placeholder="default,critical" @blur="saveFailedJobAlert" />
                   </label>
                   <div class="lq-alert-notice">
-                    Alerts fire via <strong>Admin → Alert Settings</strong> channels. Make sure at least one channel is enabled and saved there.
+                    Alerts are sent as notifications (event <code>laravel_queue.failed_job</code>). Choose where they go in <router-link :to="{ name: 'notifications', query: { tab: 'rules' } }">Notifications › Rules</router-link>.
                   </div>
                   <div class="lq-alert-test-row">
                     <button class="base-btn base-btn--sm" :disabled="failedJobAlertTesting" @click="testFailedJobAlert">

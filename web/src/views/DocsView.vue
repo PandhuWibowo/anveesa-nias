@@ -133,7 +133,7 @@ const sections: DocsSection[] = [
     id: 'monitor',
     title: 'Monitoring And Audit',
     description: 'Operational visibility across performance, access, and history.',
-    routeHints: ['/query-performance', '/database-audit', '/audit', '/notifications', '/row-history', '/watcher', '/health'],
+    routeHints: ['/query-performance', '/database-audit', '/audit', '/notifications', '/row-history', '/scheduler?tab=live', '/health'],
     screenshots: ['query-performance-page.png', 'database-audit-page.png', 'audit-log-page.png', 'notifications-page.png', 'row-history-page.png', 'watchers-page.png', 'health-page.png'],
     features: [
       {
@@ -172,11 +172,11 @@ const sections: DocsSection[] = [
         expected: 'Users can understand the history of a row-level change.',
       },
       {
-        name: 'Watchers',
-        detail: 'Recurring checks for important query or table activity.',
-        useCases: ['Track a business-critical count.', 'Watch for failed jobs or stale data.', 'Monitor a threshold that needs review.'],
-        workflow: ['Create a watcher with a focused query.', 'Set an interval.', 'Review current value and recent samples.', 'Adjust the watcher as the process changes.'],
-        expected: 'Important signals can be followed over time without building a full dashboard.',
+        name: 'Live queries (Schedules › Live)',
+        detail: 'Re-run a small query every few seconds from your browser and see its latest value and trend. Formerly the Watchers page.',
+        useCases: ['Track a business-critical count while you work.', 'Watch a backlog drain after a fix.', 'Try a check before scheduling it.'],
+        workflow: ['Open Automation › Schedules › Live.', 'Add a live query and pick an interval (5s to 5m).', 'Review the latest value and trend.', 'Use Save as schedule to keep it running on the server with alerts.'],
+        expected: 'Live queries run only while the tab is open; saved schedules run on the server and can alert.',
       },
       {
         name: 'Health',
@@ -252,7 +252,7 @@ const sections: DocsSection[] = [
     id: 'change',
     title: 'Change Management',
     description: 'SQL approvals, change sets, schema diff, and programmable data changes.',
-    routeHints: ['/approvals', '/change-sets', '/data-scripts', '/data-script-requests', '/diff'],
+    routeHints: ['/approvals', '/sql-requests', '/change-sets', '/data-scripts', '/data-script-requests', '/diff'],
     screenshots: ['approval-requests-list.png', 'change-sets-page.png', 'data-scripts-editor.png', 'data-script-requests-list.png', 'schema-diff-page.png'],
     features: [
       {

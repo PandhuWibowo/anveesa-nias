@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useToast } from '@/composables/useToast'
 import { useDatabases } from '@/composables/useDatabases'
@@ -352,8 +353,12 @@ watch(filter, () => {
   void syncSelection()
 })
 
+// ?id=123 (from the Approvals inbox) opens that change set.
+const route = useRoute()
 onMounted(async () => {
   await Promise.all([fetchConnections(), fetchChangeSets()])
+  const id = Number(route.query.id)
+  if (id) await loadDetail(id)
 })
 </script>
 

@@ -160,9 +160,8 @@ func SendSelectedFailedJobAlerts() http.HandlerFunc {
 			req.JobIDs = req.JobIDs[:50]
 		}
 
-		settings := ReadAlertSettings()
-		if !settings.Telegram.Enabled && !settings.Discord.Enabled && !settings.Slack.Enabled && !(settings.Webhook.Enabled && strings.TrimSpace(settings.Webhook.URL) != "") {
-			http.Error(w, jsonError("no alert channels are enabled — configure at least one in Admin → Alert Settings"), http.StatusBadRequest)
+		if !hasActiveNotificationRule(failedJobEventType) {
+			http.Error(w, jsonError("no notification rule sends Laravel failed-job alerts — add one in Notifications › Rules (event \""+failedJobEventType+"\")"), http.StatusBadRequest)
 			return
 		}
 
@@ -228,7 +227,7 @@ func SendSelectedFailedJobAlerts() http.HandlerFunc {
 			if ctx := extractBusinessContext(payload, bizFields); len(ctx) > 0 {
 				message += "\n\nBusiness Context:\n" + formatBusinessContext(ctx, bizFields)
 			}
-			sendAlertToAllChannels(settings, title, message, "failed_job_manual")
+			emitFailedJobAlert(connID, title, message, "failed_job_manual")
 			count++
 		}
 
@@ -251,15 +250,14 @@ func TestFailedJobAlertConfig() http.HandlerFunc {
 			connName = fmt.Sprintf("Connection #%d", connID)
 		}
 
-		settings := ReadAlertSettings()
-		if !settings.Telegram.Enabled && !settings.Discord.Enabled && !settings.Slack.Enabled && !(settings.Webhook.Enabled && strings.TrimSpace(settings.Webhook.URL) != "") {
-			http.Error(w, jsonError("no alert channels are enabled — configure at least one in Admin → Alert Settings"), http.StatusBadRequest)
+		if !hasActiveNotificationRule(failedJobEventType) {
+			http.Error(w, jsonError("no notification rule sends Laravel failed-job alerts — add one in Notifications › Rules (event \""+failedJobEventType+"\")"), http.StatusBadRequest)
 			return
 		}
 
 		title := fmt.Sprintf("🔔 Test Alert — %s", connName)
 		message := fmt.Sprintf("Connection: %s\nFailed Job Alerts are configured and active on this connection.", connName)
-		sendAlertToAllChannels(settings, title, message, "test_connection")
+		emitFailedJobAlert(connID, title, message, "test_connection")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	}
 }
@@ -267,7 +265,8 @@ func TestFailedJobAlertConfig() http.HandlerFunc {
 var failedJobAlertLastChecked = map[int64]time.Time{}
 
 // StartFailedJobAlertWorker runs a background goroutine that polls user database
-// connections for new failed Laravel jobs and sends alerts via Alert Settings.
+// connections for new failed Laravel jobs and sends alerts as notifications
+// (event laravel_queue.failed_job; Notifications › Rules decide where they go).
 func StartFailedJobAlertWorker() {
 	go func() {
 		// stagger first run slightly so the app finishes starting
@@ -307,18 +306,17 @@ func runFailedJobAlertCheck() {
 	rows.Close()
 
 	now := time.Now()
-	settings := ReadAlertSettings()
 	for _, e := range entries {
 		interval := time.Duration(e.PollIntervalMin) * time.Minute
 		if last, ok := failedJobAlertLastChecked[e.ConnID]; ok && now.Sub(last) < interval {
 			continue
 		}
 		failedJobAlertLastChecked[e.ConnID] = now
-		checkFailedJobsForConn(e.ConnID, e.LastSeenID, e.QueuesFilter, settings)
+		checkFailedJobsForConn(e.ConnID, e.LastSeenID, e.QueuesFilter)
 	}
 }
 
-func checkFailedJobsForConn(connID, lastSeenID int64, queuesFilter string, settings AlertChannelConfig) {
+func checkFailedJobsForConn(connID, lastSeenID int64, queuesFilter string) {
 	db, driver, err := GetDB(connID)
 	if err != nil {
 		return
@@ -400,7 +398,7 @@ func checkFailedJobsForConn(connID, lastSeenID int64, queuesFilter string, setti
 			message += "\n\nBusiness Context:\n" + formatBusinessContext(ctx, bizFields)
 		}
 
-		sendAlertToAllChannels(settings, title, message, "failed_job")
+		emitFailedJobAlert(connID, title, message, "failed_job")
 	}
 
 	// update last_seen_id
@@ -510,101 +508,41 @@ func extractJobClass(payload string) string {
 	return "Unknown"
 }
 
-// sendAlertToAllChannels broadcasts a message to all enabled Alert Settings channels.
-func sendAlertToAllChannels(settings AlertChannelConfig, title, message, triggeredBy string) {
+// failedJobEventType is the notification event for failed Laravel jobs.
+// Notifications › Rules route it to Telegram, Discord, Slack or webhooks
+// (alert channels from the old Alert Settings page were migrated into rules
+// for this event; see MigrateAlertSettingsToNotifications).
+const failedJobEventType = "laravel_queue.failed_job"
 
-	if settings.Telegram.Enabled {
-		for _, t := range settings.Telegram.Targets {
-			if strings.TrimSpace(t.BotToken) == "" || strings.TrimSpace(t.ChatID) == "" {
-				continue
-			}
-			text := fmt.Sprintf("*%s*\n%s", escapeTelegramMarkdown(title), escapeTelegramMarkdown(message))
-			body, _ := json.Marshal(map[string]any{
-				"chat_id":              t.ChatID,
-				"text":                 text,
-				"parse_mode":           "MarkdownV2",
-				"disable_notification": t.DisableNotification,
-			})
-			if t.TopicID != "" {
-				var m map[string]any
-				json.Unmarshal(body, &m)
-				m["message_thread_id"] = t.TopicID
-				body, _ = json.Marshal(m)
-			}
-			endpoint := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", t.BotToken)
-			_, err := doNotificationPost(defaultAlertHTTPClient, endpoint, body, nil)
-			status, errMsg := "ok", ""
-			if err != nil {
-				status, errMsg = "error", err.Error()
-			}
-			LogAlertDelivery("telegram", t.Name, status, errMsg, triggeredBy)
-		}
+// emitFailedJobAlert sends a failed-job alert through the notification system.
+// triggeredBy: failed_job (worker) | failed_job_manual | test_connection.
+func emitFailedJobAlert(connID int64, title, message, triggeredBy string) {
+	severity := "error"
+	if triggeredBy == "test_connection" {
+		severity = "info"
 	}
+	EmitNotification(NotificationEventInput{
+		EventType:    failedJobEventType,
+		Category:     "queue",
+		Severity:     severity,
+		Title:        title,
+		Message:      message,
+		EntityType:   "connection",
+		EntityID:     connID,
+		ConnectionID: connID,
+		Payload:      map[string]any{"triggered_by": triggeredBy},
+	})
+}
 
-	if settings.Discord.Enabled {
-		for _, t := range settings.Discord.Targets {
-			if strings.TrimSpace(t.WebhookURL) == "" {
-				continue
-			}
-			payload := map[string]any{"content": fmt.Sprintf("**%s**\n%s", title, message)}
-			if t.Username != "" {
-				payload["username"] = t.Username
-			}
-			if t.AvatarURL != "" {
-				payload["avatar_url"] = t.AvatarURL
-			}
-			body, _ := json.Marshal(payload)
-			_, err := doNotificationPost(defaultAlertHTTPClient, t.WebhookURL, body, nil)
-			status, errMsg := "ok", ""
-			if err != nil {
-				status, errMsg = "error", err.Error()
-			}
-			LogAlertDelivery("discord", t.Name, status, errMsg, triggeredBy)
-		}
-	}
-
-	if settings.Slack.Enabled {
-		for _, t := range settings.Slack.Targets {
-			if strings.TrimSpace(t.WebhookURL) == "" {
-				continue
-			}
-			payload := map[string]any{"text": fmt.Sprintf("*%s*\n%s", title, message)}
-			if t.Channel != "" {
-				payload["channel"] = t.Channel
-			}
-			if t.Username != "" {
-				payload["username"] = t.Username
-			}
-			if t.IconEmoji != "" {
-				payload["icon_emoji"] = t.IconEmoji
-			}
-			body, _ := json.Marshal(payload)
-			_, err := doNotificationPost(defaultAlertHTTPClient, t.WebhookURL, body, nil)
-			status, errMsg := "ok", ""
-			if err != nil {
-				status, errMsg = "error", err.Error()
-			}
-			LogAlertDelivery("slack", t.Name, status, errMsg, triggeredBy)
-		}
-	}
-
-	if settings.Webhook.Enabled && strings.TrimSpace(settings.Webhook.URL) != "" {
-		body, _ := json.Marshal(map[string]any{
-			"event":   triggeredBy,
-			"title":   title,
-			"message": message,
-		})
-		headers := map[string]string{}
-		if settings.Webhook.AuthHeader != "" {
-			headers["Authorization"] = settings.Webhook.AuthHeader
-		}
-		_, err := doNotificationPost(defaultAlertHTTPClient, settings.Webhook.URL, body, headers)
-		status, errMsg := "ok", ""
-		if err != nil {
-			status, errMsg = "error", err.Error()
-		}
-		LogAlertDelivery("webhook", "", status, errMsg, triggeredBy)
-	}
+// hasActiveNotificationRule reports whether an active rule matches eventType
+// and points at an active target.
+func hasActiveNotificationRule(eventType string) bool {
+	var n int
+	_ = appdb.DB.QueryRow(appdb.ConvertQuery(`
+		SELECT COUNT(*) FROM notification_rules r
+		JOIN notification_targets t ON t.id = r.target_id
+		WHERE r.is_active = 1 AND t.is_active = 1 AND (r.event_type = '*' OR r.event_type = ?)`), eventType).Scan(&n)
+	return n > 0
 }
 
 var defaultAlertHTTPClient = &http.Client{Timeout: 10 * time.Second}

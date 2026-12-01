@@ -724,6 +724,30 @@ func GetTableData() http.HandlerFunc {
 			"total_rows": total,
 			"page":       page,
 			"page_size":  pageSize,
+			"sql":        browseDisplaySQL(driver, tableRef, whereFragment, orderBy, orderDir, pageSize, offset),
 		})
 	}
+}
+
+// browseDisplaySQL is the runnable SQL for what the Browse grid shows (search
+// or WHERE filter, the user's sort, this page), so the SQL editor above the
+// grid can mirror it. The internal tiebreaker ORDER BY terms are left out to
+// keep it readable.
+func browseDisplaySQL(driver, tableRef, whereFragment, orderBy, orderDir string, pageSize, offset int) string {
+	sql := "SELECT * FROM " + tableRef + whereFragment
+	order := ""
+	if orderBy != "" {
+		order = fmt.Sprintf(" ORDER BY %s %s", quoteIdent(driver, orderBy), orderDir)
+	}
+	if driver == "sqlserver" {
+		if order == "" {
+			order = " ORDER BY (SELECT NULL)"
+		}
+		return fmt.Sprintf("%s%s OFFSET %d ROWS FETCH NEXT %d ROWS ONLY;", sql, order, offset, pageSize)
+	}
+	sql += order + fmt.Sprintf(" LIMIT %d", pageSize)
+	if offset > 0 {
+		sql += fmt.Sprintf(" OFFSET %d", offset)
+	}
+	return sql + ";"
 }

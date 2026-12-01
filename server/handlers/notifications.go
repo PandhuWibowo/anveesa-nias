@@ -927,12 +927,17 @@ func sendNotificationToTarget(target notificationTargetRow, event NotificationEv
 		if strings.TrimSpace(secret) == "" || chatID == "" {
 			return 0, fmt.Errorf("telegram bot token and chat_id are required")
 		}
-		body, _ := json.Marshal(map[string]any{
+		msg := map[string]any{
 			"chat_id":              chatID,
 			"text":                 fmt.Sprintf("*%s*\n%s", escapeTelegramMarkdown(title), escapeTelegramMarkdown(message)),
 			"parse_mode":           "MarkdownV2",
 			"disable_notification": configBool(config["disable_notification"]),
-		})
+		}
+		// Forum groups: post into a topic (thread) when one is set.
+		if topic := strings.TrimSpace(fmt.Sprintf("%v", config["topic_id"])); topic != "" && topic != "<nil>" {
+			msg["message_thread_id"] = topic
+		}
+		body, _ := json.Marshal(msg)
 		url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", secret)
 		return doNotificationPost(client, url, body, nil)
 	default:

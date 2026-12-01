@@ -912,6 +912,7 @@ function grantLabel(g: GrantEntry) {
             <div class="page-subtitle">
               Create and manage database-level users, passwords, and privilege grants — directly on the connected server.
               Use <strong>Grant access</strong> to give a user read-only or read/write access to a whole schema, including tables created later.
+              For table-by-table access and people's access requests, use <router-link :to="{ name: 'table-access' }">Table access</router-link>.
             </div>
           </div>
           <div class="page-hero__actions" v-if="isSupported && activeConnId && !forbidden">

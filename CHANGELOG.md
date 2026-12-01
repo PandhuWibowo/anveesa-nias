@@ -9,6 +9,11 @@ This project follows a human-readable changelog format.
   - **Table access** (`/table-access`): reviewers approve requests (fully, partly, or to a role instead) and admins manage a tables × users/roles matrix with bulk grant/revoke, a change tray and a SQL preview; changes apply directly or go through approval workflows.
   - New tables added by migrations are detected every 10 minutes and listed until someone grants them (copy access from a similar table, grant to roles) or marks them not needed.
   - New permission `tableaccess.review` (Review Table Access Requests).
+- Every page now has a distinct label: Database logs, Log service (Alibaba SLS), Log explorer, Server files and Bucket files instead of three "Logs" and two "Files". Removed ten unused page files.
+- Added `docs/10-feature-boundaries.md`, a "which page for what" guide, and links between Table access and DB Users & Grants.
+- Merged **Watchers** into **Schedules** as its *Live* tab (queries polled from the browser while the tab is open), with **Save as schedule** to turn a live query into a server-side scheduled check with alerts. `/watcher` redirects there.
+- **Approvals** is now one inbox for every kind of review: SQL requests, change sets, data script runs and table access requests, split into *Waiting for me* and *My open requests*, each row opening the request on its own page. The former Approvals page is now **SQL requests** (`/sql-requests`); *Script requests* left the menu and is reached from the inbox. SQL requests, change sets and script requests accept `?id=` to open one directly, and notifications link straight to the request.
+- Merged **Alert channels** and **Alert history** into **Notifications** (Settings › Notification channels). Existing Telegram, Discord, Slack and webhook channels are moved automatically on startup into notification targets with a rule for Laravel failed-job alerts (event `laravel_queue.failed_job`); the delivery log replaces alert history. Telegram targets can now post into a forum topic. The old `/alert-settings` and `/alerts` links open the matching Notifications tab.
 
 ## 1.2.0 - 2026-07-30
 
