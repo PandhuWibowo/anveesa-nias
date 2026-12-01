@@ -1486,6 +1486,15 @@ func registerRoutes(mux *http.ServeMux, cfg *config.Config) {
 	})
 
 	// ── Query Approval Requests ───────────────────────────────────
+	// One inbox for every kind of approval (SQL requests, change sets, data
+	// script runs, table access). Results are filtered per caller, so anyone
+	// who can create or review one of them may open it.
+	mux.HandleFunc("/api/approvals/inbox", requireAny(
+		handlers.PermApprovalsView, handlers.PermQueryApprove, handlers.PermQueryExecute,
+		handlers.PermChangeSetsManage, handlers.PermDataScriptsManage, handlers.PermScriptRequestsView,
+		handlers.PermTableAccessReview, handlers.PermDBUsersManage, handlers.PermConnectionsView,
+	)(handlers.ApprovalsInbox()))
+
 	mux.HandleFunc("/api/approval-requests", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:

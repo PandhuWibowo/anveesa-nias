@@ -79,10 +79,10 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Changes',
     icon: 'check',
     items: [
-      { name: 'approvals', label: 'Approvals', desc: 'Review controlled SQL changes', icon: 'check', permissionsAny: ['approvals.view', 'query.approve'] },
+      { name: 'approvals', label: 'Approvals', desc: 'Everything waiting for a review, of every kind', icon: 'check', permissionsAny: ['approvals.view', 'query.approve', 'query.execute', 'changesets.manage', 'datascripts.manage', 'scriptrequests.view', 'tableaccess.review', 'dbusers.manage'], keywords: 'inbox review approve pending script requests' },
+      { name: 'sql-requests', label: 'SQL requests', desc: 'Write SQL waiting for approval', icon: 'code', permissionsAny: ['approvals.view', 'query.approve'], keywords: 'approval requests query' },
       { name: 'change-sets', label: 'Change sets', desc: 'Plan and run database changes', icon: 'changeset', permissionsAny: ['changesets.manage', 'query.approve'] },
       { name: 'data-scripts', label: 'Data scripts', desc: 'Preview programmable updates', icon: 'code', permissionsAny: ['datascripts.manage', 'query.approve'] },
-      { name: 'data-script-requests', label: 'Script requests', desc: 'Pending data script runs', icon: 'inbox', permissionsAny: ['scriptrequests.view', 'query.approve'] },
       { name: 'workflows', label: 'Approval rules', desc: 'Routing for approval workflows', icon: 'workflow', permissionsAny: ['workflows.manage'], keywords: 'workflows' },
     ],
   },

@@ -140,6 +140,7 @@ const nav: Record<string, string> = {
   'nav.approvals': '审批', 'nav.approvals.desc': '审核受控的 SQL 变更',
   'nav.change-sets': '变更集', 'nav.change-sets.desc': '规划并执行数据库变更',
   'nav.data-scripts': '数据脚本', 'nav.data-scripts.desc': '预览可编程的数据更新',
+  'nav.sql-requests': 'SQL 申请', 'nav.sql-requests.desc': '等待审批的写入 SQL',
   'nav.data-script-requests': '脚本申请', 'nav.data-script-requests.desc': '待执行的数据脚本',
   'nav.workflows': '审批规则', 'nav.workflows.desc': '审批流程的路由规则',
 

@@ -344,6 +344,12 @@ const router = createRouter({
         {
           path: 'approvals',
           name: 'approvals',
+          component: () => import('@/views/ApprovalsInboxView.vue'),
+          meta: { requiredPermissionsAny: ['approvals.view', 'query.approve', 'query.execute', 'changesets.manage', 'datascripts.manage', 'scriptrequests.view', 'tableaccess.review', 'dbusers.manage'] },
+        },
+        {
+          path: 'sql-requests',
+          name: 'sql-requests',
           component: () => import('@/views/ApprovalRequestsView.vue'),
           meta: { requiredPermissionsAny: ['approvals.view', 'query.approve'] },
         },

@@ -304,9 +304,11 @@ function entityRoute(item: { entity_type: string; entity_id: number }) {
   if (!item.entity_id) return null
   switch (item.entity_type) {
     case 'approval_request':
-      return { name: 'approvals' }
+      return { name: 'sql-requests', query: { id: String(item.entity_id) } }
     case 'data_change_plan':
-      return { name: 'data-script-requests' }
+      return { name: 'data-script-requests', query: { id: String(item.entity_id) } }
+    case 'table_access_request':
+      return { name: 'approvals' }
     case 'backup_download_request':
       return { name: 'backup' }
     default:

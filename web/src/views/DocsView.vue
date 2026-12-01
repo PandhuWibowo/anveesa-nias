@@ -252,7 +252,7 @@ const sections: DocsSection[] = [
     id: 'change',
     title: 'Change Management',
     description: 'SQL approvals, change sets, schema diff, and programmable data changes.',
-    routeHints: ['/approvals', '/change-sets', '/data-scripts', '/data-script-requests', '/diff'],
+    routeHints: ['/approvals', '/sql-requests', '/change-sets', '/data-scripts', '/data-script-requests', '/diff'],
     screenshots: ['approval-requests-list.png', 'change-sets-page.png', 'data-scripts-editor.png', 'data-script-requests-list.png', 'schema-diff-page.png'],
     features: [
       {
