@@ -9,6 +9,7 @@ import ShortcutsModal from '@/components/ui/ShortcutsModal.vue'
 import ExportCodeModal from '@/components/ui/ExportCodeModal.vue'
 import ExplainTree from '@/components/database/ExplainTree.vue'
 import ColumnProfiler from '@/components/ui/ColumnProfiler.vue'
+import PermissionDeniedHint from '@/components/ui/PermissionDeniedHint.vue'
 import ParamPanel from '@/components/ui/ParamPanel.vue'
 import SnippetLibrary from '@/components/ui/SnippetLibrary.vue'
 import ResultChart from '@/components/ui/ResultChart.vue'
@@ -989,6 +990,7 @@ function exportResults(format: 'csv' | 'json') {
             <div v-if="activeTab?.error" class="notice notice--error" style="margin:10px;flex-shrink:0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               {{ activeTab.error }}
+              <PermissionDeniedHint :error="activeTab.error" />
             </div>
 
             <template v-if="activeResultTab === 'results'">

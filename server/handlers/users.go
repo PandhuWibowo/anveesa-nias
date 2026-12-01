@@ -42,7 +42,6 @@ func ListUsers() http.HandlerFunc {
 			http.Error(w, jsonError(err.Error()), http.StatusInternalServerError)
 			return
 		}
-		defer rows.Close()
 		var users []UserInfo
 		for rows.Next() {
 			var u UserInfo
@@ -55,12 +54,18 @@ func ListUsers() http.HandlerFunc {
 			u.MFAEnabled = mfaEnabled == 1
 			u.MFAExempt = mfaExempt == 1
 			u.Permissions = ParseAppPerms(permissions)
-			if effectivePerms, err := appdb.GetUserAppPermissions(u.ID); err == nil {
-				u.EffectivePermissions = effectivePerms
-			} else {
-				u.EffectivePermissions = u.Permissions
-			}
 			users = append(users, u)
+		}
+		// Close the cursor before running more queries: on SQLite the pool
+		// has a single connection, so a nested query here waits forever for
+		// the connection this open cursor holds (the whole server hangs).
+		rows.Close()
+		for i := range users {
+			if effectivePerms, err := appdb.GetUserAppPermissions(users[i].ID); err == nil {
+				users[i].EffectivePermissions = effectivePerms
+			} else {
+				users[i].EffectivePermissions = users[i].Permissions
+			}
 		}
 		if users == nil {
 			users = []UserInfo{}
