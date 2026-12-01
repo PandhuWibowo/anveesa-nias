@@ -69,6 +69,9 @@ interface TableTab {
   dataTableColumns: Array<{ name: string; data_type: string }>
   hasUnsavedEdits: boolean
   sqlText: string
+  /** Last SQL written into the editor from the grid state; the editor keeps
+   *  following the grid while its text still equals this (not hand-edited). */
+  autoSql: string
   sqlRunning: boolean
   sqlError: string
   sqlMode: boolean
@@ -97,7 +100,7 @@ watch(() => props.connId, () => {
   erViewTabs.value = []
 })
 
-async function loadData(tab?: TableTab) {
+async function loadData(tab?: TableTab, opts: { syncSql?: boolean } = {}) {
   // Resolve through the reactive array — a plain object reference bypasses
   // Vue's Proxy so mutations won't trigger re-renders.
   const raw = tab ?? activeTab.value
@@ -109,7 +112,16 @@ async function loadData(tab?: TableTab) {
   const searchArg = t.filterMode === 'search' ? input : undefined
   const whereArg = t.filterMode === 'sql' ? input : undefined
   const data = await fetchTableData(props.connId, t.db, t.table, t.page, t.pageSize, t.sortBy, t.sortDir, whereArg, searchArg)
-  if (data) { t.columns = data.columns ?? []; t.rows = data.rows ?? []; t.totalRows = data.total_rows ?? 0; t.sqlMode = false }
+  if (data) {
+    t.columns = data.columns ?? []; t.rows = data.rows ?? []; t.totalRows = data.total_rows ?? 0; t.sqlMode = false
+    // Mirror the grid's query (search / WHERE filter, sort, page) in the SQL
+    // editor: always after a filter, sort or page change, otherwise only while
+    // the editor still holds the previous auto-generated SQL.
+    if (typeof data.sql === 'string' && data.sql && (opts.syncSql || t.sqlText.trim() === t.autoSql.trim())) {
+      t.sqlText = data.sql
+      t.autoSql = data.sql
+    }
+  }
   else if (schemaError.value) { t.filterError = schemaError.value }
   t.loading = false
 }
@@ -166,14 +178,14 @@ function resetBrowseSQL() {
   t.sqlText = defaultBrowseSQL(t.db, t.table)
   t.sqlError = ''
   t.page = 1
-  loadData()
+  loadData(undefined, { syncSql: true })
 }
 
 function applyFilter() {
   const t = activeTab.value; if (!t) return
   t.whereClause = t.whereInput.trim()
   t.page = 1
-  loadData()
+  loadData(undefined, { syncSql: true })
 }
 
 function clearFilter() {
@@ -182,7 +194,7 @@ function clearFilter() {
   t.whereClause = ''
   t.filterError = ''
   t.page = 1
-  loadData()
+  loadData(undefined, { syncSql: true })
 }
 
 function toggleFilterMode() {
@@ -216,7 +228,7 @@ async function handleSelectTable(payload: { db: string; table: string }, openInE
     whereClause: '', whereInput: '', filterError: '', filterMode: 'search',
     loading: false, editMode: openInEditMode,
     pkColumn: '', dataTableColumns: [], hasUnsavedEdits: false,
-    sqlText: defaultBrowseSQL(payload.db, payload.table), sqlRunning: false, sqlError: '', sqlMode: false,
+    sqlText: defaultBrowseSQL(payload.db, payload.table), autoSql: defaultBrowseSQL(payload.db, payload.table), sqlRunning: false, sqlError: '', sqlMode: false,
   }
   tableTabs.value.push(newTab)
   activeTableTabId.value = id
@@ -252,19 +264,19 @@ function handleSort(col: string, dir: 'asc' | 'desc') {
   const t = activeTab.value; if (!t) return
   if (!confirmDiscardPendingEdits('change sorting')) return
   t.hasUnsavedEdits = false
-  t.sortBy = col; t.sortDir = dir; t.page = 1; loadData()
+  t.sortBy = col; t.sortDir = dir; t.page = 1; loadData(undefined, { syncSql: true })
 }
 function handlePageChange(p: number) {
   const t = activeTab.value; if (!t) return
   if (!confirmDiscardPendingEdits('change page')) return
   t.hasUnsavedEdits = false
-  t.page = p; loadData()
+  t.page = p; loadData(undefined, { syncSql: true })
 }
 function handlePageSizeChange(size: number) {
   const t = activeTab.value; if (!t) return
   if (!confirmDiscardPendingEdits('change page size')) return
   t.hasUnsavedEdits = false
-  t.pageSize = size; t.page = 1; loadData()
+  t.pageSize = size; t.page = 1; loadData(undefined, { syncSql: true })
 }
 function handleRefreshData() {
   if (!confirmDiscardPendingEdits('refresh the table')) return
@@ -1883,12 +1895,14 @@ function driverLabel(d: string) { return ({ postgres: 'PG', mysql: 'MY', mariadb
 .empty-state svg { opacity:.4; }
 
 /* ── Browse Toolbar (Modern & Spacious) ───────────────────────── */
-.browse-toolbar { padding:0 12px;border-bottom:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:10px;flex-shrink:0;height:38px; }
+/* Wraps instead of squeezing: when the pane is narrow the search field and
+   then the action buttons drop onto their own rows. */
+.browse-toolbar { padding:6px 12px;border-bottom:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;flex-shrink:0;min-height:38px; }
 .browse-toolbar__info { display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0; }
 .browse-toolbar__title { font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px; }
 .browse-toolbar__meta { font-size:10px;color:var(--text-muted);background:var(--bg-elevated);padding:1px 6px;border-radius:4px;font-weight:600;flex-shrink:0; }
-.browse-toolbar__filter { display:flex;align-items:center;gap:4px;flex:1;min-width:0; }
-.browse-toolbar__actions { display:flex;align-items:center;gap:4px;flex-shrink:0; }
+.browse-toolbar__filter { display:flex;align-items:center;gap:4px;flex:1 1 240px;min-width:200px; }
+.browse-toolbar__actions { display:flex;align-items:center;flex-wrap:wrap;gap:4px;flex-shrink:0;max-width:100%; }
 .export-all-toggle { flex-shrink:0;display:flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:5px;background:var(--bg-body);color:var(--text-muted);font-size:10px;font-weight:700;letter-spacing:0.3px;cursor:pointer;white-space:nowrap; }
 .export-all-toggle input { margin:0;cursor:pointer; }
 .browse-toolbar__empty { font-size:13px;color:var(--text-muted); }
