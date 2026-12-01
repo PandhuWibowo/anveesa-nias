@@ -38,6 +38,8 @@ export interface Identity {
   direct_roles: string[]
   roles: string[]
   is_superuser: boolean
+  /** personal (linked in Settings › Users) | private_owner (own private connection) | connection (the connection's saved user) | none */
+  login_source: 'personal' | 'private_owner' | 'connection' | 'none'
   can_request: boolean
   reason?: 'shared_login' | 'no_login' | 'login_not_found'
 }

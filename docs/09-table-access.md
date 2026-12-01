@@ -32,9 +32,12 @@ Each Nias user maps to one database login per connection:
 
 | Connection login mode | The user's database login | Can request access? |
 |---|---|---|
-| `per_user`, and the user has a personal login (Settings › Users › connection credential) | Their own login | Yes |
+| Any mode, and the user has a personal login (Settings › Users › connection credential) | Their own login | Yes |
+| `shared`, the connection is **Private** and the user owns it | The connection's database user (they created the connection with it) | Yes |
 | `per_user`, no personal login yet | None | No: My access asks them to get a login from an admin |
-| `shared` | The connection's shared login | No: a grant would apply to everyone using the shared login. My access is read-only and explains why |
+| `shared`, anyone else | The database user saved in the connection | No: everyone without their own login runs as it, so a grant would apply to all of them. My access is read-only and explains why |
+
+"Shared / Private" in the connection form is the connection's visibility in Nias (who sees it in the list). It only matters here in the owner case above.
 
 Requests always target the requester's own login. Grants are run with the connection's own (admin) login, never with the requester's.
 

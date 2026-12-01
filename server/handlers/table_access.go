@@ -56,13 +56,18 @@ type taConn struct {
 	Username string
 	Database string
 	AuthMode string
+	// Visibility/OwnerID: a private connection's own login counts as its
+	// owner's personal login (see taIdentityFor).
+	Visibility string
+	OwnerID    int64
 }
 
 func taLoadConn(connID int64) (*taConn, error) {
 	c := &taConn{ID: connID}
 	err := appdb.DB.QueryRow(appdb.ConvertQuery(`
-		SELECT name, driver, COALESCE(username,''), COALESCE(database,''), COALESCE(auth_mode,'shared')
-		FROM connections WHERE id=?`), connID).Scan(&c.Name, &c.Driver, &c.Username, &c.Database, &c.AuthMode)
+		SELECT name, driver, COALESCE(username,''), COALESCE(database,''), COALESCE(auth_mode,'shared'),
+		       COALESCE(visibility,'shared'), COALESCE(owner_id,0)
+		FROM connections WHERE id=?`), connID).Scan(&c.Name, &c.Driver, &c.Username, &c.Database, &c.AuthMode, &c.Visibility, &c.OwnerID)
 	if err != nil {
 		return nil, fmt.Errorf("connection not found")
 	}
@@ -272,7 +277,12 @@ type taIdentity struct {
 	DirectRoles      []string `json:"direct_roles"`
 	Roles            []string `json:"roles"`
 	IsSuperuser      bool     `json:"is_superuser"`
-	CanRequest       bool     `json:"can_request"`
+	// LoginSource says where the login comes from:
+	// personal (Settings › Users credential) | private_owner (the login of a
+	// private connection the user owns) | connection (the connection's
+	// login, used by everyone without a personal one) | none
+	LoginSource string `json:"login_source"`
+	CanRequest  bool   `json:"can_request"`
 	// Reason explains why requests are disabled:
 	// shared_login | no_login | login_not_found
 	Reason string `json:"reason,omitempty"`
@@ -286,12 +296,21 @@ func taIdentityFor(r *http.Request, conn *taConn, m *taModel) (taIdentity, *taPr
 	case personal:
 		id.HasPersonalLogin = true
 		id.DBUser = dbUser
+		id.LoginSource = "personal"
 	case conn.AuthMode == "per_user":
 		id.Reason = "no_login"
+		id.LoginSource = "none"
 		return id, nil
+	case conn.Visibility == "private" && userID > 0 && conn.OwnerID == userID:
+		// The owner made this private connection with their own database
+		// login (e.g. production_kiki_user), so it is theirs to request for.
+		id.HasPersonalLogin = true
+		id.DBUser = conn.Username
+		id.LoginSource = "private_owner"
 	default:
 		id.DBUser = conn.Username
 		id.Reason = "shared_login"
+		id.LoginSource = "connection"
 	}
 	p := taResolvePrincipal(m, id.DBUser)
 	if p == nil {
@@ -305,7 +324,7 @@ func taIdentityFor(r *http.Request, conn *taConn, m *taModel) (taIdentity, *taPr
 	id.DirectRoles = append(id.DirectRoles, p.MemberOf...)
 	id.Roles = append(id.Roles, p.Inherits...)
 	id.IsSuperuser = p.IsSuperuser
-	id.CanRequest = personal
+	id.CanRequest = id.HasPersonalLogin
 	return id, p
 }
 
