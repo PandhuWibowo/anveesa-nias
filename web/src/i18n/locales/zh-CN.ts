@@ -115,7 +115,7 @@ const nav: Record<string, string> = {
   'nav.diff': '结构对比', 'nav.diff.desc': '对比不同环境的数据库结构',
   'nav.row-history': '行历史', 'nav.row-history.desc': '行级变更记录',
   'nav.database-audit': '会话', 'nav.database-audit.desc': '实时会话与外部访问',
-  'nav.database-logs': '日志', 'nav.database-logs.desc': '慢查询日志、错误日志、SQL 审计',
+  'nav.database-logs': '数据库日志', 'nav.database-logs.desc': '慢查询日志、错误日志、SQL 审计',
   'nav.my-access': '我的访问权限', 'nav.my-access.desc': '你可以读写的表；申请其余的表',
   'nav.table-access': '表访问权限', 'nav.table-access.desc': '谁可以访问哪些表；申请与新表',
   'nav.db-users': '数据库用户与授权', 'nav.db-users.desc': '数据库用户、授权与 schema 访问',
@@ -129,8 +129,8 @@ const nav: Record<string, string> = {
   'nav.kafka.desc': 'Topic、分区、消费者组',
   'nav.search': '索引', 'nav.search.desc': 'Elasticsearch 与 OpenSearch 索引',
   'nav.search-policies': '策略', 'nav.search-policies.desc': 'ILM、模板、分片分配',
-  'nav.cloud-storage': '文件', 'nav.cloud-storage.desc': '浏览存储桶',
-  'nav.sls': '日志搜索', 'nav.sls.desc': '搜索阿里云 SLS 日志库',
+  'nav.cloud-storage': '存储桶文件', 'nav.cloud-storage.desc': '浏览存储桶',
+  'nav.sls': '日志服务', 'nav.sls.desc': '搜索阿里云 SLS 日志库',
 
   'nav.analytics': '概览', 'nav.analytics.desc': '保存的查询、仪表盘、报表',
   'nav.dashboards': '仪表盘', 'nav.dashboards.desc': '把保存的查询做成图表',
@@ -150,7 +150,7 @@ const nav: Record<string, string> = {
 
   'nav.health': '健康状况', 'nav.health.desc': '连接与服务的健康状况',
   'nav.query-performance': '查询性能', 'nav.query-performance.desc': '慢查询与错误',
-  'nav.discover': '日志', 'nav.discover.desc': '搜索并实时查看日志',
+  'nav.discover': '日志浏览', 'nav.discover.desc': '搜索并实时查看日志',
   'nav.uptime': '可用性', 'nav.uptime.desc': '心跳、延迟、TLS 到期',
   'nav.infra-metrics': '基础设施指标', 'nav.infra-metrics.desc': '主机与 Pod 指标',
   'nav.audit': '审计日志', 'nav.audit.desc': '访问、操作、查询事件',
@@ -159,7 +159,7 @@ const nav: Record<string, string> = {
   'nav.docker.desc': '容器、镜像、Compose',
   'nav.nginx.desc': '配置、站点、访问日志',
   'nav.cron.desc': '每台服务器上的原生 crontab',
-  'nav.sftp': '文件', 'nav.sftp.desc': '通过 SFTP 浏览服务器文件',
+  'nav.sftp': '服务器文件', 'nav.sftp.desc': '通过 SFTP 浏览服务器文件',
   'nav.kubernetes.desc': '工作负载、服务、Pod 日志',
   'nav.kube-clusters': '集群', 'nav.kube-clusters.desc': 'Kubeconfig 连接',
 

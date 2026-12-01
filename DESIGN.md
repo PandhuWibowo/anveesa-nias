@@ -112,12 +112,12 @@ Nias has more than fifty pages, but nobody needs fifty links. The sidebar lists 
 | Place | Pages (tabs) |
 |---|---|
 | Home | Greeting, search, recent pages, connections |
-| *Connection place* — named after the active connection ("Database", "Redis", "Search", "Kafka", "Storage", …) | Only the tools that work with that connection. Postgres: SQL Studio, Objects, ER diagram, Schema diff, Row history, Sessions, Logs, Users, Replication, Parameters. Redis: Redis, Laravel queue. Search: Indices, Policies. Buckets: Files. |
+| *Connection place* — named after the active connection ("Database", "Redis", "Search", "Kafka", "Storage", …) | Only the tools that work with that connection. Postgres: SQL Studio, Objects, ER diagram, Schema diff, Row history, Sessions, Database logs, My access, Table access, Users, Replication, Parameters. Redis: Redis, Laravel queue. Search: Indices, Policies. Alibaba SLS: Log service. Buckets: Bucket files. |
 | Analytics | Overview, Dashboards, Saved queries, Ask your data |
 | Changes | Approvals, Change sets, Data scripts, Script requests, Approval rules |
 | Automation | Schedules, Pipelines, Backups, Watchers |
-| Monitoring | Health, Query performance, Logs, Uptime, Infra metrics, Audit log |
-| Infrastructure | Servers, Docker, Nginx, Cron, Files, Kubernetes, Clusters |
+| Monitoring | Health, Query performance, Log explorer, Uptime, Infra metrics, Audit log |
+| Infrastructure | Servers, Docker, Nginx, Cron, Server files, Kubernetes, Clusters |
 | Settings (sidebar footer) | Connections, Users, Roles, Access groups, Alert channels, Alert history, AI provider, Security |
 
 Rules:
@@ -125,7 +125,8 @@ Rules:
 - **The connection place follows the connection switcher.** Switching to a Redis connection turns "Database" into "Redis" with Redis tools; no menu ever lists tools for a database you aren't using.
 - **A place reopens where you left it.** Clicking Monitoring after reading the audit log returns to the audit log, not to Health.
 - **Tabs only appear when a place has more than one page** the user may open. Pages the user lacks permission for never appear.
-- **No page belongs to two places.** If a page seems to fit two, it goes where people look for it first (Logs live in Monitoring, not under the search cluster).
+- **No page belongs to two places.** If a page seems to fit two, it goes where people look for it first (Log explorer lives in Monitoring, not under the search cluster).
+- **No two pages share a label.** Two pages called "Logs" or "Files" can't be told apart in the palette or in links; name them by what they hold (Database logs, Log service, Log explorer; Server files, Bucket files).
 - A page header does not repeat the place name; the tabs already say where you are.
 - Navigation lives in `web/src/navigation.ts` (`NAV_SECTIONS`). The sidebar, tabs, palette and Home all read it. A new page is added there, in exactly one section, with its permissions and (for connection tools) its drivers.
 

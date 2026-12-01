@@ -74,7 +74,7 @@ Requesting access:
 
 Reviewers get a notification. You get one when the request is granted, declined, or sent to an approval workflow. A pending request can be cancelled from **My requests**.
 
-**From a query error.** When SQL Studio or the Query page shows `permission denied for table orders` (PostgreSQL) or `SELECT command denied … for table 'orders'` (MySQL), the error shows **Request access to orders**. It opens My access with that table and privilege already picked.
+**From a query error.** When SQL Studio shows `permission denied for table orders` (PostgreSQL) or `SELECT command denied … for table 'orders'` (MySQL), the error shows **Request access to orders**. It opens My access with that table and privilege already picked.
 
 ## Table access (admins and reviewers)
 
