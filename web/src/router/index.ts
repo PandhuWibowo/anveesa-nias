@@ -122,7 +122,7 @@ const router = createRouter({
           path: 'scheduler',
           name: 'scheduler',
           component: () => import('@/views/SchedulerView.vue'),
-          meta: { requiredPermissionsAny: ['schedules.manage'] },
+          meta: { requiredPermissionsAny: ['schedules.manage', 'watchers.manage'] },
         },
         {
           path: 'notifications',
@@ -148,12 +148,8 @@ const router = createRouter({
           component: () => import('@/views/HealthView.vue'),
           meta: { requiredPermissionsAny: ['health.view'] },
         },
-        {
-          path: 'watcher',
-          name: 'watcher',
-          component: () => import('@/views/WatcherView.vue'),
-          meta: { requiredPermissionsAny: ['watchers.manage'] },
-        },
+        // Watchers became the Live tab of Schedules.
+        { path: 'watcher', redirect: { name: 'scheduler', query: { tab: 'live' } } },
         {
           path: 'query',
           redirect: { name: 'data' },

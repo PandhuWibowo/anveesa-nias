@@ -146,7 +146,7 @@ function ago(ts: string) {
 .ap-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .ap-filters button { border: 1px solid var(--border-2); background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
 .ap-filters button.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
-.ap-filters button span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ap-filters button span { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ap-loading { padding: 40px; text-align: center; color: var(--muted); }
 .ap-list { display: flex; flex-direction: column; overflow: hidden; }
 .ap-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; min-width: 0; }

@@ -91,10 +91,9 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Automation',
     icon: 'clock',
     items: [
-      { name: 'scheduler', label: 'Schedules', desc: 'Recurring queries and reports', icon: 'clock', permissionsAny: ['schedules.manage'], keywords: 'scheduled queries' },
+      { name: 'scheduler', label: 'Schedules', desc: 'Scheduled checks, reports and live queries', icon: 'clock', permissionsAny: ['schedules.manage', 'watchers.manage'], keywords: 'scheduled queries watchers watch live poll alert' },
       { name: 'data-pipelines', label: 'Pipelines', desc: 'Visual ETL canvas', icon: 'pipeline', permissionsAny: ['pipelines.view'], keywords: 'etl' },
       { name: 'backup', label: 'Backups', desc: 'Download, back up, restore', icon: 'backup', permissionsAny: ['backups.manage', 'query.execute', 'query.approve'], keywords: 'restore dump' },
-      { name: 'watcher', label: 'Watchers', desc: 'Watch tables and queries', icon: 'eye', permissionsAny: ['watchers.manage'] },
     ],
   },
   {

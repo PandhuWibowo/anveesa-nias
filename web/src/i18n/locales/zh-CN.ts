@@ -144,10 +144,9 @@ const nav: Record<string, string> = {
   'nav.data-script-requests': '脚本申请', 'nav.data-script-requests.desc': '待执行的数据脚本',
   'nav.workflows': '审批规则', 'nav.workflows.desc': '审批流程的路由规则',
 
-  'nav.scheduler': '定时任务', 'nav.scheduler.desc': '周期性查询与报表',
+  'nav.scheduler': '定时任务', 'nav.scheduler.desc': '定时检查、报表与实时查询',
   'nav.data-pipelines': '数据管道', 'nav.data-pipelines.desc': '可视化 ETL 画布',
   'nav.backup': '备份', 'nav.backup.desc': '下载、备份、恢复',
-  'nav.watcher': '监视器', 'nav.watcher.desc': '监视数据表与查询',
 
   'nav.health': '健康状况', 'nav.health.desc': '连接与服务的健康状况',
   'nav.query-performance': '查询性能', 'nav.query-performance.desc': '慢查询与错误',

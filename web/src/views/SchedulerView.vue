@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
+import WatcherView from '@/views/WatcherView.vue'
 import { useConnections } from '@/composables/useConnections'
 import { useToast } from '@/composables/useToast'
 import { readableError } from '@/utils/httpError'
@@ -180,7 +182,28 @@ function dashboardName(id: number) {
   return dashboards.value.find((d) => d.id === id)?.name ?? `#${id}`
 }
 
-onMounted(() => { load(); fetchSchedulerStatus() })
+// Scheduled = server-side jobs; Live = queries polled from this browser while
+// the tab is open (the former Watchers page). A live query can be saved as a
+// scheduled check.
+const route = useRoute()
+const { hasAnyPermission } = useAuth()
+const canSchedule = hasAnyPermission(['schedules.manage'])
+const canWatch = hasAnyPermission(['watchers.manage', 'schedules.manage'])
+const tab = ref<'scheduled' | 'live'>(route.query.tab === 'live' || !canSchedule ? 'live' : 'scheduled')
+
+function saveWatcherAsSchedule(w: { name: string; connId: number; sql: string; intervalSec: number }) {
+  resetForm()
+  form.value = {
+    ...form.value,
+    name: w.name, conn_id: w.connId, sql: w.sql, kind: 'query',
+    // Scheduled checks run every 5 minutes at the most.
+    interval_min: intervalOpts.reduce((best, o) => (Math.abs(o.value - w.intervalSec / 60) < Math.abs(best - w.intervalSec / 60) ? o.value : best), 5),
+  }
+  tab.value = 'scheduled'
+  showForm.value = true
+}
+
+onMounted(() => { if (canSchedule) { load(); fetchSchedulerStatus() } })
 </script>
 
 <template>
@@ -189,14 +212,22 @@ onMounted(() => { load(); fetchSchedulerStatus() })
       <div class="page-stack">
       <section class="page-hero">
         <div class="page-hero__content">
-          <div class="page-kicker">Automation</div>
-          <div class="page-title">Scheduled Jobs</div>
-          <div class="page-subtitle">Run recurring SQL checks, AI summaries, and dashboard report deliveries without leaving the app.</div>
+          <div class="page-title">Schedules</div>
+          <div class="page-subtitle">Run recurring SQL checks with alerts, AI summaries and dashboard reports on the server, or watch a query live from this browser.</div>
         </div>
-        <div class="page-hero__actions">
+        <div v-if="tab === 'scheduled'" class="page-hero__actions">
           <button class="base-btn base-btn--primary base-btn--sm" @click="resetForm(); showForm=true">New schedule</button>
         </div>
       </section>
+
+      <div v-if="canSchedule && canWatch" class="page-tabs" role="tablist">
+        <button class="page-tab" :class="{ 'is-active': tab === 'scheduled' }" role="tab" @click="tab = 'scheduled'">Scheduled</button>
+        <button class="page-tab" :class="{ 'is-active': tab === 'live' }" role="tab" @click="tab = 'live'">Live</button>
+      </div>
+
+      <WatcherView v-if="tab === 'live'" embedded :can-save="canSchedule" @save-as-schedule="saveWatcherAsSchedule" />
+
+      <template v-else>
 
       <!-- Scheduler status -->
       <div class="page-card sc-status-card">
@@ -302,6 +333,7 @@ onMounted(() => { load(); fetchSchedulerStatus() })
           <span v-if="run.error" class="sc-run-err">{{ run.error }}</span>
         </div>
       </div>
+      </template>
       </div>
     </div>
 
