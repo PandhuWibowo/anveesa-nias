@@ -278,6 +278,19 @@ async function cancelRequest(r: AccessRequest) {
   }
 }
 
+// Link a reviewer can open straight on the request in Table access (/table-access?conn=&request=).
+async function copyRequestLink(r: AccessRequest) {
+  if (!props.activeConnId) return
+  const href = router.resolve({ name: 'table-access', query: { conn: String(props.activeConnId), request: String(r.id) } }).href
+  const url = new URL(href, window.location.origin).toString()
+  try {
+    await navigator.clipboard.writeText(url)
+    toast.success(`Link to request #${r.id} copied — send it to a reviewer`)
+  } catch {
+    window.prompt('Copy this link', url)
+  }
+}
+
 const pendingCount = computed(() => requests.value.filter((r) => r.status === 'pending' || r.status === 'in_approval').length)
 
 const cannotRequestText = computed(() => {
@@ -477,6 +490,12 @@ function itemLetters(privs: Priv[]) {
                   <span class="badge" :class="STATUS_BADGE[r.status]">{{ STATUS_LABEL[r.status] }}</span>
                   <span class="ma-muted">{{ r.database }} · {{ timeAgo(r.created_at) }}</span>
                   <span class="ma-spacer" />
+                  <button
+                    v-if="r.status === 'pending' || r.status === 'in_approval'"
+                    class="base-btn base-btn--ghost base-btn--xs"
+                    title="Copy a link that opens this request for review"
+                    @click="copyRequestLink(r)"
+                  >Copy link</button>
                   <button v-if="r.status === 'pending'" class="base-btn base-btn--danger base-btn--xs" @click="cancelRequest(r)">Cancel request</button>
                 </header>
                 <ul class="ma-req__items">
