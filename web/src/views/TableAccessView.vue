@@ -3,7 +3,7 @@
 // Inbox: access requests and tables added by migrations that nobody can use yet.
 // Matrix: tables × users/roles; changes are staged in a tray, previewed as SQL,
 // then applied or sent to an approval workflow. See docs/09-table-access.md.
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useConnections } from '@/composables/useConnections'
@@ -88,7 +88,30 @@ watch(() => props.activeConnId, () => {
   loadAll({ scan: true })
 })
 // ?conn=ID (from the Approvals inbox) switches to that connection first.
+// ?request=RID (the "Copy link" on My access) opens the inbox on that request.
 const route = useRoute()
+const focusRequestId = ref<number | null>(Number(route.query.request) || null)
+const highlightedRequest = ref<number | null>(null)
+watch(inbox, async (ib) => {
+  const id = focusRequestId.value
+  if (!ib || !id) return
+  focusRequestId.value = null
+  const r = [...ib.requests, ...(ib.recent ?? [])].find((x) => x.id === id)
+  if (!r) {
+    toast.info(`Request #${id} is not open on this connection any more`)
+    return
+  }
+  tab.value = 'inbox'
+  // Show "Has now" against the request's own database.
+  if (r.database && r.database !== database.value) {
+    database.value = r.database
+    try { await loadMatrix() } catch { /* the inbox still shows the request */ }
+  }
+  highlightedRequest.value = id
+  await nextTick()
+  document.getElementById(`ta-req-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  window.setTimeout(() => { if (highlightedRequest.value === id) highlightedRequest.value = null }, 4000)
+})
 onMounted(() => {
   const conn = Number(route.query.conn)
   if (conn && conn !== props.activeConnId) {
@@ -665,7 +688,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
             <!-- Requests -->
             <section v-if="pendingRequests.length" class="ta-section">
               <h2 class="ta-h">Access requests <span>{{ pendingRequests.length }}</span></h2>
-              <article v-for="r in pendingRequests" :key="r.id" class="page-panel ta-req">
+              <article v-for="r in pendingRequests" :id="`ta-req-${r.id}`" :key="r.id" class="page-panel ta-req" :class="{ 'is-focused': highlightedRequest === r.id }">
                 <header class="ta-req__head">
                   <div>
                     <strong>{{ r.requester_name || 'Someone' }}</strong>
@@ -730,7 +753,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
             <section v-if="inApproval.length" class="ta-section">
               <h2 class="ta-h">In the approval workflow <span>{{ inApproval.length }}</span></h2>
               <div class="page-panel ta-rows">
-                <div v-for="r in inApproval" :key="r.id" class="ta-row">
+                <div v-for="r in inApproval" :id="`ta-req-${r.id}`" :key="r.id" class="ta-row" :class="{ 'is-focused': highlightedRequest === r.id }">
                   <span>#{{ r.id }} <strong>{{ r.requester_name }}</strong> → <span class="mono">{{ r.granted_to || r.grantee }}</span></span>
                   <span class="ta-muted">{{ r.items.map((i) => i.table).join(', ') }}</span>
                   <span class="ta-spacer" />
@@ -773,7 +796,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
             <section v-if="inbox?.recent?.length" class="ta-section">
               <h2 class="ta-h">Recently decided</h2>
               <div class="page-panel ta-rows">
-                <div v-for="r in inbox.recent.slice(0, 10)" :key="r.id" class="ta-row">
+                <div v-for="r in inbox.recent.slice(0, 10)" :id="`ta-req-${r.id}`" :key="r.id" class="ta-row" :class="{ 'is-focused': highlightedRequest === r.id }">
                   <span class="badge" :class="STATUS_BADGE[r.status]">{{ STATUS_LABEL[r.status] }}</span>
                   <span>#{{ r.id }} <strong>{{ r.requester_name }}</strong></span>
                   <span class="ta-muted ta-ellipsis">{{ r.items.map((i) => `${i.table} ${letters(i.granted_privileges.length ? i.granted_privileges : i.privileges)}`).join(', ') }}</span>
@@ -977,6 +1000,7 @@ const inboxCount = computed(() => pendingRequests.value.length + newTables.value
 .ta-h span { font-size: 12px; font-weight: 500; color: var(--muted); }
 
 .ta-req { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ta-req.is-focused, .ta-row.is-focused { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow 0.3s; }
 .ta-req__head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px; }
 .ta-req__reason { margin: 0; color: var(--text-2); font-size: 13px; }
 .ta-req__items { border-collapse: collapse; font-size: 13px; width: 100%; }
